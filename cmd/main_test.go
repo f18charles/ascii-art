@@ -3,8 +3,10 @@ package main
 import (
 	"bytes"
 	"os"
+	ap "ascii_art/pkg"
 	"testing"
 )
+
 
 // capture stdout helper
 func captureOutput(t *testing.T, f func()) string {
@@ -29,7 +31,7 @@ func captureOutput(t *testing.T, f func()) string {
 	return buf.String()
 }
 
-func TestPrint(t *testing.T) {
+func TestPrintAscii(t *testing.T) {
 	tests := []struct {
 		name     string
 		input    string
@@ -167,11 +169,12 @@ $
 `,
 		},
 	}
+	banner := ap.LoadBanner("./standard.txt")
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			out := captureOutput(t, func() {
-				print(tt.input)
+				ap.PrintAscii(tt.input, banner)
 			})
 
 			if out != tt.expected {
@@ -179,3 +182,4 @@ $
 			}
 		})
 	}
+}
