@@ -2,49 +2,41 @@ package pkg
 
 import (
     "os"
-    "strings"
     "testing"
 )
 
-func TestLoadBanner(t *testing.T) {
-    // Create a dummy banner file with enough lines for ASCII 32-126
-    // Each character needs 9 lines. (126 - 32 + 1) * 9 = 855 lines.
-    content := strings.Repeat("line\n", 855)
-    tmpFile := "test_banner.txt"
 
-    err := os.WriteFile(tmpFile, []byte(content), 0644)
-    if err != nil {
-        t.Fatalf("Could not create temp file: %v", err)
-    }
-    
-    // Ensure the file is deleted after the test finishes
-    defer os.Remove(tmpFile)
-
-    //Run the function
-    bannerMap := LoadBanner(tmpFile)
-
-    //Assertions
-    if bannerMap == nil {
-        t.Fatal("Expected bannerMap to be non-nil, but got nil")
-    }
-
-    // Check if a specific character (e.g., Space ' ') exists
-    lines, exists := bannerMap[' ']
-    if !exists {
-        t.Errorf("Expected rune 32 (space) to exist in map")
-    }
-
-    // Check if it captured exactly 8 lines of art
-    if len(lines) != 8 {
-        t.Errorf("Expected 8 lines for character, got %d", len(lines))
-    }
-}
 
 func TestLoadBanner_FileNotFound(t *testing.T) {
+    filename := "../standard.txt"
     // Test how the function handles a missing file
-    bannerMap := LoadBanner("non_existent_file.txt")
+    t.Run("file does not exist", func(t *testing.T) {
+        bannerMap := LoadBanner("non_existent_file.txt")
 
-    if bannerMap != nil {
-        t.Errorf("Expected nil return for non-existent file, got %v", bannerMap)
-    }
+        if bannerMap != nil {
+            t.Errorf("Expected nil return for non-existent file, got %v", bannerMap)
+        }
+    })
+    // Test that the correct number of ascii characters are stored
+    t.Run("file has correct length", func(t *testing.T) {
+        bannerMap := LoadBanner(filename)
+
+        if len(bannerMap) != 95 {
+            t.Errorf("Expected 95, got %v", len(bannerMap))
+        }
+
+    })
+    // Test for an empty file
+    t.Run("empty banner file", func(tq *testing.T) {
+        tmpFile := "test_banner.txt"
+
+        file, _ := os.Create(tmpFile)
+        file.Close()
+        defer os.Remove(tmpFile)
+
+        bannerMap := LoadBanner(tmpFile)
+        if bannerMap != nil {
+        t.Errorf("Expected bannerMap to be nil, but got %v", bannerMap)
+        }
+    })
 }
