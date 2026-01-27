@@ -1,18 +1,27 @@
 package pkg
 
-import "fmt"
+import (
+	"fmt"
+ 	"strings" 
+	
+)
 
-func PrintAscii(str string, banner map[rune][]string) {
-	if str == "\n" {
-		fmt.Println()
-	}
-	for i := 0; i < 8; i++ {
-		for _, char := range str {
-			if char == '\n' {
-				continue
-			}
-			fmt.Print(banner[rune(char)][i])
+func PrintAscii(banner map[rune][]string, words []string) {
+	
+	for _, word := range words {
+		if word == ""  || word == " " {
+			fmt.Println()
+			continue
 		}
-		fmt.Println()
+
+		word = strings.TrimSpace(word)
+	
+		for i := 0; i <= 7; i++ {
+			for j := 0; j<len(word);j++ {
+				char := word[j]
+				fmt.Print(banner[rune(char)][i])
+			}
+			fmt.Println()
+		}
 	}
 }
