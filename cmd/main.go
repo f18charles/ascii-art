@@ -16,5 +16,6 @@ func main(){
 	}
 	fmt.Printf(" %v\n", input)
 	banner := ap.LoadBanner("../standard.txt")
+	ap.PrintAcii(input, banner)
 
 }
