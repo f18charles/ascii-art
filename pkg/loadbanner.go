@@ -4,6 +4,7 @@ import (
 	"os"
 	"fmt"
 	"strings"
+	"log"
 )
 
 
@@ -13,6 +14,16 @@ func LoadBanner(filename string) map[rune][]string {
 		fmt.Println("file could not be opened")
 		return nil
 	}
+
+	info, err := os.Stat(filename)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	if info.Size() < 10 {
+		return nil
+	}
+
 
 	lines := strings.Split(string(data), "\n")
 
