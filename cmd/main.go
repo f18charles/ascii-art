@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 	"fmt"
-	ap "acii_art/pkg"
+	ap "ascii_art/pkg"
 )
 func main(){
 	input := os.Args[1]
@@ -16,6 +16,6 @@ func main(){
 	}
 	fmt.Printf(" %v\n", input)
 	banner := ap.LoadBanner("../standard.txt")
-	ap.PrintAcii(input, banner)
+	ap.PrintAscii(input, banner)
 
 }
