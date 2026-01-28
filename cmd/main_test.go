@@ -3,33 +3,49 @@ package main
 import (
 	"bytes"
 	"os"
+	ap "ascii_art/pkg"
 	"testing"
+	"regexp"
+	//"fmt"
 )
 
-// capture stdout helper
-func captureOutput(t *testing.T, f func()) string {
+
+/// copy real banner into test working directory
+func copyStandardBanner(t *testing.T) {
 	t.Helper()
 
-	oldStdout := os.Stdout
-	r, w, err := os.Pipe()
+	data, err := os.ReadFile("../standard.txt")
 	if err != nil {
-		t.Fatalf("pipe error: %v", err)
+		t.Fatalf("cannot read standard.txt: %v", err)
 	}
 
+	err = os.WriteFile("standard.txt", data, 0644)
+	if err != nil {
+		t.Fatalf("cannot write standard.txt: %v", err)
+	}
+}
+
+func removeStandardBanner() {
+	_ = os.Remove("standard.txt")
+}
+
+// capture stdout
+func captureOutput(f func()) string {
+	old := os.Stdout
+	r, w, _ := os.Pipe()
 	os.Stdout = w
+
 	f()
+
 	w.Close()
-	os.Stdout = oldStdout
+	os.Stdout = old
 
 	var buf bytes.Buffer
-	if _, err := buf.ReadFrom(r); err != nil {
-		t.Fatalf("read error: %v", err)
-	}
-
+	buf.ReadFrom(r)
 	return buf.String()
 }
 
-func TestPrint(t *testing.T) {
+func TestPrintAscii(t *testing.T) {
 	tests := []struct {
 		name     string
 		input    string
@@ -155,7 +171,7 @@ func TestPrint(t *testing.T) {
 |_|  |_|  \___| |_| |_|  \___/  
                                 
                                 
-$
+
  _______   _                           
 |__   __| | |                          
    | |    | |__     ___   _ __    ___  
@@ -170,12 +186,24 @@ $
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			out := captureOutput(t, func() {
-				print(tt.input)
+			copyStandardBanner(t)
+			defer removeStandardBanner()
+
+			banner := ap.LoadBanner("standard.txt")
+
+			re := regexp.MustCompile(`\n`)
+			words := re.Split(tt.input, -1)
+
+			output := captureOutput(func() {
+				ap.PrintAscii(banner, words)
 			})
 
-			if out != tt.expected {
-				t.Fatalf("output mismatch\nEXPECTED:\n%s\nGOT:\n%s", tt.expected, out)
+			if output != tt.expected {
+				t.Fatalf(
+					"FAILED %s\n--- GOT ---\n%s\n--- WANT ---\n%s",
+					tt.name, output, tt.expected,
+				)
 			}
 		})
 	}
+}
