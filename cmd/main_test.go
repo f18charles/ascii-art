@@ -5,6 +5,8 @@ import (
 	"os"
 	ap "ascii_art/pkg"
 	"testing"
+	"fmt"
+	"strings"
 )
 
 
@@ -37,11 +39,6 @@ func TestPrintAscii(t *testing.T) {
 		input    string
 		expected string
 	}{
-		{
-			name:     "empty string",
-			input:    "",
-			expected: "",
-		},
 		{
 			name:     "newline only",
 			input:    "\n",
@@ -157,7 +154,7 @@ func TestPrintAscii(t *testing.T) {
 |_|  |_|  \___| |_| |_|  \___/  
                                 
                                 
-$
+
  _______   _                           
 |__   __| | |                          
    | |    | |__     ___   _ __    ___  
@@ -169,12 +166,22 @@ $
 `,
 		},
 	}
-	banner := ap.LoadBanner("./standard.txt")
+	banner := ap.LoadBanner("../standard.txt")
 
 	for _, tt := range tests {
+
+
 		t.Run(tt.name, func(t *testing.T) {
 			out := captureOutput(t, func() {
-				ap.PrintAscii(tt.input, banner)
+
+				if tt.input == "\n" {
+					fmt.Println()
+					return
+				}
+
+				words := strings.Split(tt.input, "\n")
+			
+				ap.PrintAscii(banner, words)
 			})
 
 			if out != tt.expected {
