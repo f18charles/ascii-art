@@ -20,7 +20,7 @@ func main(){
 	}
 
 	
-	re := regexp.MustCompile(`\\[nt]`) // matches \n or \t
+	re := regexp.MustCompile(`\\[n]`) // matches \n or \t
 	words := re.Split(input, -1)
 	
 
